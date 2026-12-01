@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESG UMKM</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" data-page="dashboard">ESG UMKM</a>
+    <nav id="navigation">
+      <button class="nav-link active" data-page="dashboard">Dashboard</button>
+      <button class="nav-link" data-page="transaksi">Transaksi</button>
+      <button class="nav-link" data-page="jurnal">Jurnal Umum</button>
+      <button class="nav-link" data-page="laporan">Laporan</button>
+      <button class="nav-link" data-page="grafik">Grafik ESG</button>
+      <button class="nav-link" data-page="reward">Poin Reward</button>
+      <button class="nav-link" data-page="edukasi">Edukasi</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div id="notice" class="notice hidden"></div>
+
+    <section id="dashboard" class="page active">
+      <div class="page-heading">
+        <div><h1>Dashboard</h1><p>Ringkasan ESG usaha Anda dan kondisi keuangan.</p></div>
+        <span class="date-chip">Oktober 2026</span>
+      </div>
+      <div id="dashboard-alert"></div>
+      <div class="grid three" id="dashboard-cards"></div>
+      <div class="grid two section-gap">
+        <article class="card">
+          <div class="card-title-row"><h2>Tren nilai ESG</h2><button class="text-button" data-goto="grafik">Lihat grafik lengkap</button></div>
+          <div id="mini-chart" class="bar-chart"></div>
+        </article>
+        <article class="card">
+          <div class="card-title-row"><h2>Rekomendasi perbaikan</h2><span class="pill warning">Nilai di bawah 45</span></div>
+          <ul class="recommendations">
+            <li>Gunakan plastik ramah lingkungan</li>
+            <li>Evaluasi upah pekerja</li>
+            <li>Perbaiki pencatatan keuangan</li>
+            <li>Hemat listrik tanpa mengganggu operasional</li>
+          </ul>
+        </article>
+      </div>
+      <div class="grid three section-gap">
+        <article class="card"><h2>Poin Reward</h2><p>Tukar poin menjadi voucher belanja atau cairkan akhir tahun.</p><button class="primary" data-goto="reward">Tukar poin</button></article>
+        <article class="card"><h2>Edukasi</h2><p>Video tutorial, pencatatan keuangan, dan perpajakan UMKM.</p><button class="secondary" data-goto="edukasi">Buka edukasi</button></article>
+        <article class="card"><h2>Informasi terbaru</h2><p>Perkembangan UMKM dan informasi perpajakan.</p><button class="text-button" data-goto="edukasi">Lihat informasi</button></article>
+      </div>
+    </section>
+
+    <section id="transaksi" class="page">
+      <div class="page-heading"><div><h1>Input Transaksi Manual</h1><p>Catat transaksi usaha. Jurnal dan laporan dihitung otomatis.</p></div><span class="date-chip">Transaksi usaha</span></div>
+      <div class="grid form-layout">
+        <article class="card">
+          <h2>Tambah transaksi</h2>
+          <form id="transaction-form">
+            <label>Tanggal<input type="date" id="tx-date" required value="2026-10-28"></label>
+            <div class="segmented"><button type="button" class="selected" data-type="income">Pemasukan</button><button type="button" data-type="expense">Pengeluaran</button></div>
+            <input type="hidden" id="tx-type" value="income">
+            <label>Kategori<input id="tx-category" required placeholder="Contoh: Penjualan"></label>
+            <label>Keterangan<input id="tx-description" required placeholder="Keterangan transaksi"></label>
+            <label>Jumlah (Rp)<input type="number" id="tx-amount" required min="1" placeholder="1500000"></label>
+            <button class="primary full" type="submit">Simpan transaksi</button>
+          </form>
+        </article>
+        <article class="card">
+          <h2>Daftar transaksi</h2>
+          <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th>Jenis</th><th class="right">Jumlah</th></tr></thead><tbody id="transactions-table"></tbody></table></div>
+        </article>
+      </div>
+      <div class="grid three section-gap" id="transaction-totals"></div>
+      <div class="success-panel"><div><strong>Semua transaksi bulan ini sudah dicatat?</strong><p>Jurnal umum dan laporan keuangan dibuat berdasarkan transaksi di atas.</p></div><button class="primary" id="refresh-accounting">Buat jurnal dan laporan</button></div>
+    </section>
+
+    <section id="jurnal" class="page">
+      <div class="page-heading"><div><h1>Jurnal Umum</h1><p>Jurnal dibuat otomatis dari transaksi yang tersimpan.</p></div><button class="secondary" id="download-journal">Unduh CSV</button></div>
+      <article class="card"><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Akun</th><th>Keterangan</th><th class="right">Debit</th><th class="right">Kredit</th></tr></thead><tbody id="journal-table"></tbody><tfoot id="journal-total"></tfoot></table></div><span class="pill success">Debit dan kredit seimbang</span></article>
+      <div class="success-panel"><div><strong>Jurnal umum sudah dibuat.</strong><p>Lanjutkan untuk melihat laporan keuangan usaha.</p></div><button class="primary" id="make-report">Buat laporan</button></div>
+    </section>
+
+    <section id="laporan" class="page">
+      <div class="page-heading"><div><h1>Laporan Keuangan</h1><p>Ringkasan laporan berdasarkan jurnal umum.</p></div><button class="secondary" id="download-report">Unduh CSV</button></div>
+      <div class="tabs">
+        <button class="tab-button active" data-report="income">Laba Rugi</button>
+        <button class="tab-button" data-report="position">Posisi Keuangan</button>
+        <button class="tab-button" data-report="cash">Arus Kas</button>
+      </div>
+      <div id="report-content" class="grid two"></div>
+    </section>
+
+    <section id="grafik" class="page">
+      <div class="page-heading"><div><h1>Grafik ESG Bulanan</h1><p>Perbandingan nilai ESG pada akhir setiap bulan. Skala 0–100.</p></div><span class="date-chip">Mei – Oktober 2026</span></div>
+      <div id="esg-alert"></div>
+      <div class="grid chart-layout">
+        <article class="card"><h2>Nilai ESG per bulan</h2><div id="large-chart" class="bar-chart large"></div></article>
+        <article class="card score-card"><span class="muted">Oktober 2026</span><strong id="esg-score">41<span>/100</span></strong><span id="esg-category" class="pill warning">Partial</span><p id="esg-comparison"></p></article>
+      </div>
+      <article class="card section-gap"><h2>Kategori nilai ESG</h2><div class="category-scale">
+        <div class="poor"><b>Poor</b><span>0–24</span></div><div class="partial"><b>Partial</b><span>25–44</span></div><div class="good"><b>Good</b><span>45–64</span></div><div class="excellent"><b>Excellent</b><span>65–84</span></div><div class="outstanding"><b>Outstanding</b><span>85–100</span></div>
+      </div></article>
+      <article class="card section-gap"><h2>Rekomendasi perbaikan</h2><div class="grid four recommendations-cards">
+        <div><span class="letter">E</span><b>Plastik ramah lingkungan</b><p>Ganti kemasan plastik sekali pakai dengan bahan ramah lingkungan.</p></div>
+        <div><span class="letter">S</span><b>Evaluasi upah pekerja</b><p>Tinjau kesesuaian upah pekerja dengan ketentuan yang berlaku.</p></div>
+        <div><span class="letter">G</span><b>Perbaiki pencatatan keuangan</b><p>Catat pemasukan dan pengeluaran secara rutin.</p></div>
+        <div><span class="letter">E</span><b>Hemat listrik</b><p>Kurangi pemakaian listrik tanpa mengganggu operasional usaha.</p></div>
+      </div></article>
+    </section>
+
+    <section id="reward" class="page">
+      <div class="page-heading"><div><h1>Poin Reward ESG</h1><p>Poin diberikan setiap akhir bulan sesuai kategori nilai ESG. 1 poin = Rp1.000.</p></div></div>
+      <div class="grid three" id="reward-summary"></div>
+      <div id="reward-alert"></div>
+      <div class="grid two section-gap">
+        <article class="card"><h2>Riwayat poin</h2><div class="table-wrap"><table><thead><tr><th>Bulan</th><th>Nilai</th><th>Kategori</th><th class="right">Poin</th></tr></thead><tbody id="reward-history"></tbody></table></div></article>
+        <article class="card">
+          <h2>Tukar poin</h2><p class="muted">Saldo berkurang otomatis setelah penukaran.</p>
+          <form id="redeem-form"><label>Jumlah poin<input type="number" id="redeem-points" min="1" value="100" required></label><p id="redeem-value" class="muted"></p><div class="button-row"><button class="primary" type="submit">Tukar voucher belanja</button><button class="secondary" type="button" id="cashout">Cairkan uang (akhir tahun)</button></div></form>
+          <hr><h3>Aturan poin</h3><div class="rules"><p>Good (45–64) <b>50 poin</b></p><p>Excellent (65–84) <b>75 poin</b></p><p>Outstanding (85–100) <b>100 poin</b></p><p>Di bawah Good (0–44) <b>0 poin</b></p></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="edukasi" class="page">
+      <div class="page-heading"><div><h1>Pusat Edukasi dan Informasi UMKM</h1><p>Belajar menggunakan web, mencatat keuangan, memahami pajak, dan mengikuti kabar terbaru.</p></div></div>
+      <div class="tabs"><button class="tab-button active" data-edu="learning">Edukasi</button><button class="tab-button" data-edu="information">Informasi</button></div>
+      <div id="learning-panel">
+        <div class="success-panel"><div><strong>Selamat datang di ESG UMKM</strong><p>Mulai dengan materi penggunaan web dan pencatatan usaha.</p></div></div>
+        <div class="grid three section-gap">
+          <article class="card video-card"><div class="video-placeholder">▶</div><h3>Tutorial penggunaan web</h3><p>Pengenalan fitur untuk pengguna baru.</p></article>
+          <article class="card video-card"><div class="video-placeholder">▶</div><h3>Panduan pencatatan laporan keuangan</h3><p>Mencatat pemasukan dan pengeluaran usaha.</p></article>
+          <article class="card video-card"><div class="video-placeholder">▶</div><h3>Kewajiban perpajakan UMKM</h3><p>Memahami pajak yang perlu dipenuhi.</p></article>
+        </div>
+      </div>
+      <div id="information-panel" class="card hidden section-gap"><h2>Informasi</h2><p class="muted">Contoh informasi. Perbarui tautan dan berita sesuai sumber resmi.</p><div class="info-row"><b>Perkembangan UMKM</b><span>Informasi pengembangan usaha dan digitalisasi UMKM.</span></div><div class="info-row"><b>Peraturan Perpajakan</b><span>Periksa ketentuan terbaru melalui situs resmi Direktorat Jenderal Pajak.</span></div><div class="info-row"><b>Keberlanjutan usaha</b><span>Praktik lingkungan, sosial, dan tata kelola untuk UMKM.</span></div></div>
+    </section>
+  </main>
+  <footer>ESG UMKM · Sistem pencatatan dan pemantauan usaha</footer>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
