@@ -201,8 +201,8 @@ const ACT = {
   salin: async a => { try { await navigator.clipboard.writeText(a.dataset.k); a.textContent = 'Kode tersalin ✓' } catch { a.textContent = a.dataset.k } },
   go: a => { page = a.dataset.p; render() }, logout, tab: a => { tab = a.dataset.t; render() }, etab: a => { etab = a.dataset.t; render() },
   print: () => print(), lupa: () => note('Fitur atur ulang kata sandi belum tersedia.', 1),
-    video: a => { const m = $('#modal'), url = a.dataset.v ? 'https://www.youtube.com/embed/' + a.dataset.v : VIDEO_TUTORIAL; m.hidden = false; m.innerHTML = `<div>${url ? `<iframe src="${esc(url)}" style="width:100%;height:340px;border:0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>` : '<div class="video">▶</div><p class="muted">Video belum tersedia.</p>'}<br><button class="btn" data-act="tutup">Tutup</button></div>` },
-  tutup: () => { const m = $('#modal'); m.hidden = true; m.innerHTML = '' },,
+      video: a => { const m = $('#modal'), url = a.dataset.v ? 'https://www.youtube.com/embed/' + a.dataset.v : VIDEO_TUTORIAL; m.hidden = false; m.innerHTML = `<div>${url ? `<iframe src="${esc(url)}" style="width:100%;height:340px;border:0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>` : '<div class="video">▶</div><p class="muted">Video belum tersedia.</p>'}<br><button class="btn" data-act="tutup">Tutup</button></div>` },
+  tutup: () => { const m = $('#modal'); m.hidden = true; m.innerHTML = '' },
   del: async a => { await api('/transactions?id=' + a.dataset.id, 'DELETE'); render() },
   csv: async () => { const rows = jurnal(await api('/transactions?bulan=' + bulan)), q = s => `"${String(s ?? '').replace(/"/g, '""')}"`;
     const csv = '\ufeffTanggal,Akun,Keterangan,Debit,Kredit\n' + rows.map(r => [r.d, r.a, r.k, r.db, r.kr].map(q).join(',')).join('\n');
